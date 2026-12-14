@@ -4,20 +4,21 @@
 # request fails when its merge commit pins an @photon-hq/* prerelease (such as
 # a -staging or -dev version) or an @buf/photon-hq_* SDK generated off the BSR
 # main label, and the failure names each package to change. An alias that keeps
-# an old stable version passes. A repository with no pnpm lockfile or Cargo
-# workspace has nothing to check and passes.
+# an old stable version passes. An internal Rust crate passes when it is pinned
+# to a release tag, or to a full commit SHA on its repository's default branch.
+# A repository with no pnpm lockfile or Cargo workspace has nothing to check and
+# passes.
 #
 # The check is Buildspace's production dependency check in pull request mode:
 # it reads the commit's manifests and lockfiles from Git, installs nothing, and
-# makes no registry lookups. Release preflight still runs the full check.
+# makes no registry lookups. It asks GitHub only whether a crate's pinned commit
+# is merged. Release preflight still runs the full check.
 #
 # Setup (org-wide):
 #   1. Commit this file to photon-hq/.github at
 #      .github/workflows/require-stable-dependencies.yml
 #   2. Org Settings -> Rules -> Rulesets -> New branch ruleset
-#      - Target: all repositories, default branch
-#      - Exclude api and api-internal, which pin their build-time code
-#        generator (spargen) to a commit by design.
+#      - Target: all repositories, default branch, with no exclusions
 #      - Enable "Require workflows to pass before merging"
 #      - Add workflow: photon-hq/.github, path
 #        .github/workflows/require-stable-dependencies.yml
@@ -41,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: photon-hq/buildspace/.github/blocks/check-production-dependencies@33fcad1521a07093a882b95d2095901a7d70864a # buildspace#198
+      - uses: photon-hq/buildspace/.github/blocks/check-production-dependencies@1cc34adeda1dcca11fab002874508270caf1d135 # buildspace#202
         with:
           pull-request: true
           github-token: ${{ github.token }}
