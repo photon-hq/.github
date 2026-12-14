@@ -1,0 +1,47 @@
+# Require stable dependencies
+#
+# Purpose: main accepts only production releases of internal packages. A pull
+# request fails when its merge commit pins an @photon-hq/* prerelease (such as
+# a -staging or -dev version) or an @buf/photon-hq_* SDK generated off the BSR
+# main label, and the failure names each package to change. An alias that keeps
+# an old stable version passes. A repository with no pnpm lockfile or Cargo
+# workspace has nothing to check and passes.
+#
+# The check is Buildspace's production dependency check in pull request mode:
+# it reads the commit's manifests and lockfiles from Git, installs nothing, and
+# makes no registry lookups. Release preflight still runs the full check.
+#
+# Setup (org-wide):
+#   1. Commit this file to photon-hq/.github at
+#      .github/workflows/require-stable-dependencies.yml
+#   2. Org Settings -> Rules -> Rulesets -> New branch ruleset
+#      - Target: all repositories, default branch
+#      - Exclude api and api-internal, which pin their build-time code
+#        generator (spargen) to a commit by design.
+#      - Enable "Require workflows to pass before merging"
+#      - Add workflow: photon-hq/.github, path
+#        .github/workflows/require-stable-dependencies.yml
+#      - Enforcement: Evaluate while existing pins on main are replaced, then
+#        Active.
+#
+# The job always runs and explicitly passes or fails (no `if:` skips), so a
+# skipped check can never satisfy the ruleset.
+
+name: Require stable dependencies
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  production-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: photon-hq/buildspace/.github/blocks/check-production-dependencies@33fcad1521a07093a882b95d2095901a7d70864a # buildspace#198
+        with:
+          pull-request: true
+          github-token: ${{ github.token }}
