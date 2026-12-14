@@ -16,6 +16,9 @@
 #      .github/workflows/require-stable-dependencies.yml
 #   2. Org Settings -> Rules -> Rulesets -> New branch ruleset
 #      - Target: all repositories, default branch
+#      - Exclude api and api-internal, which pin their build-time code
+#        generator (spargen) to a commit by design, and the inactive fusor,
+#        billing-migration and supermemory-app.
 #      - Enable "Require workflows to pass before merging"
 #      - Add workflow: photon-hq/.github, path
 #        .github/workflows/require-stable-dependencies.yml
